@@ -5,12 +5,12 @@ febug.error_on_issue = False
 from petsc4py import PETSc
 from mpi4py import MPI
 import ufl
-import dolfinx.nls.petsc
+import dolfinx.fem.petsc
 import numpy as np
 
 
 mesh = dolfinx.mesh.create_unit_square(MPI.COMM_WORLD, 4, 4)
-V = dolfinx.fem.functionspace(mesh, ("CG", 1))
+V = dolfinx.fem.functionspace(mesh, ("Lagrange", 1))
 v = ufl.TestFunction(V)
 
 u = dolfinx.fem.Function(V)
@@ -30,8 +30,7 @@ facets = dolfinx.mesh.locate_entities_boundary(
 dofs = dolfinx.fem.locate_dofs_topological(V=V, entity_dim=1, entities=facets)
 bcs = [dolfinx.fem.dirichletbc(value=PETSc.ScalarType(0), dofs=dofs, V=V)]
 
-problem = dolfinx.fem.petsc.NonlinearProblem(F, u, bcs)
-problem = dolfinx.nls.petsc.NewtonSolver(mesh.comm, problem)
+problem = dolfinx.fem.petsc.NonlinearProblem(F, u, bcs=bcs)
 
 # -- We should reuse data structures wherever possible
 J = ufl.derivative(F, u)

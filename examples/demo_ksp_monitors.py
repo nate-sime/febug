@@ -58,4 +58,4 @@ import febug.monitors
 solver.setMonitor(febug.monitors.monitor_mpl())
 solver.setMonitor(febug.monitors.monitor_unicode_graph())
 # solver.setMonitor(febug.monitors.monitor_text_petsc())
-solver.solve(b, uh.vector)
+solver.solve(b, uh.x.petsc_vec)

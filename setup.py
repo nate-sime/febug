@@ -6,9 +6,9 @@ if sys.version_info < (3, 10):
     print("Python 3.10 or higher required, please upgrade.")
     sys.exit(1)
 
-VERSION = "0.9.0"
+VERSION = "0.11.0"
 
-REQUIREMENTS = ["pyvista", "fenics-dolfinx>=0.9.0.dev0"]
+REQUIREMENTS = ["pyvista", "fenics-dolfinx>=0.11.0"]
 
 setup(
     name='febug',
@@ -17,8 +17,6 @@ setup(
               'febug.dolfinx',
               'febug.dolfinx.fem',
               'febug.dolfinx.nls'],
-    # ext_modules=[CMakeExtension('febug.cpp')],
-    # cmdclass=dict(build_ext=CMakeBuild),
     install_requires=REQUIREMENTS,
     url='',
     license='MIT',

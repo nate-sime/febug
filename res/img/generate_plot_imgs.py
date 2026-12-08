@@ -9,11 +9,11 @@ mesh = dolfinx.mesh.create_rectangle(
     MPI.COMM_WORLD, ((0.0, 0.0), (1.0, 1.0)), (3, 3),
     dolfinx.mesh.CellType.quadrilateral)
 
-V = dolfinx.fem.FunctionSpace(mesh, ("CG", 2))
+V = dolfinx.fem.functionspace(mesh, ("Lagrange", 2))
 u = dolfinx.fem.Function(V)
 u.interpolate(lambda x: np.sin(np.pi*x[0])*np.sin(np.pi*x[1]))
 
-W = dolfinx.fem.VectorFunctionSpace(mesh, ("CG", 1))
+W = dolfinx.fem.functionspace(mesh, ("Lagrange", 1, (2,)))
 w = dolfinx.fem.Function(W)
 w.interpolate(lambda x: np.stack((-x[1], x[0])))
 
@@ -63,7 +63,9 @@ configs = {mesh: [("CG", 1), ("CG", 2), ("DG", 0), ("DPC", 1)],
            mesh_interval: []}
 for mesh_, es in configs.items():
     for e in es:
-        V = dolfinx.fem.FunctionSpace(mesh_, e)
+        # Image file names retain the "CG" label
+        family = "Lagrange" if e[0] == "CG" else e[0]
+        V = dolfinx.fem.functionspace(mesh_, (family, e[1]))
 
         febug.plot_dofmap(V, plotter=newplt()).screenshot(
             fn(f"dofmap_{e[0]}{e[1]}.png"), **default_args)
