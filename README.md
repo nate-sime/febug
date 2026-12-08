@@ -6,8 +6,8 @@ de**bug**ing. The paradigm here is to check code written for use with
 erroneous or undesireable results as a consequence of numerical scheme 
 errors rather than syntax errors.
 
-`febug` is developed and tested against the nightly build
-`dolfinx/dolfinx:nightly`.
+`febug` is developed and tested against `dolfinx` v0.11.0 using the docker
+image `dolfinx/dolfinx:v0.11.0`.
 
 ![unit tests badge](https://github.com/nate-sime/febug/actions/workflows/run_tests.yml/badge.svg
 )
@@ -47,11 +47,11 @@ import febug
 febug.overload_dolfinx()
 febug.error_on_issue = True
 
-import dolfinx, ufl
-import mpi4py as MPI
+import dolfinx.fem.petsc, ufl
+from mpi4py import MPI
 
 mesh = dolfinx.mesh.create_unit_square(MPI.COMM_WORLD, 4, 4)
-V = dolfinx.fem.FunctionSpace(mesh, ("CG", 1))
+V = dolfinx.fem.functionspace(mesh, ("Lagrange", 1))
 v = ufl.TestFunction(V)
 
 u = dolfinx.fem.Function(V)
@@ -60,7 +60,6 @@ u.interpolate(lambda x: x[0]*x[1])
 F = ufl.inner(1 / u, v) * ufl.dx
 
 problem = dolfinx.fem.petsc.NonlinearProblem(F, u)
-problem = dolfinx.nls.petsc.NewtonSolver(mesh.comm, problem)
 ```
 
 which yields the following error:
@@ -76,8 +75,8 @@ Traceback (most recent call last):
     febug.report_issue(f"Singularities found:\n" + "\n".join(
   File "$PWD/febug/febug/__init__.py", line 24, in report_issue
     raise FebugError(msg)
-febug.FebugError: Singularities found:
-u at DoFs [ 0  1  4  8 13 15 19 22 24]
+febug.FebugError: Potential singularities found:
+f at DoFs [ 0  1  4  8 13 15 19 22 24]
 ```
 
 ## Plotting
@@ -126,7 +125,7 @@ mesh = dolfinx.mesh.create_rectangle(
 - DoF maps:
 
     ```python
-    V = dolfinx.fem.FunctionSpace(mesh, ("CG", 2))
+    V = dolfinx.fem.functionspace(mesh, ("Lagrange", 2))
     febug.plot_dofmap(V)
     ```
 
@@ -142,7 +141,7 @@ mesh = dolfinx.mesh.create_rectangle(
 - Function DoF values:
 
     ```python
-    V = dolfinx.fem.FunctionSpace(mesh, ("CG", 2))
+    V = dolfinx.fem.functionspace(mesh, ("Lagrange", 2))
     u = dolfinx.fem.Function(V)
     u.interpolate(lambda x: x[0]*x[1])
     plotter = pyvista.Plotter()

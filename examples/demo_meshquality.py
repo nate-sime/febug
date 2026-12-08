@@ -1,5 +1,6 @@
 import numpy as np
 import dolfinx
+import dolfinx.io.gmsh
 from mpi4py import MPI
 import febug.meshquality
 import matplotlib.pyplot as plt
@@ -25,11 +26,11 @@ def generate_initial_mesh(algorithm):
         model.mesh.generate(3)
 
     partitioner = dolfinx.mesh.create_cell_partitioner(
-        dolfinx.mesh.GhostMode.none)
-    mesh, cell_tags, facet_tags = dolfinx.io.gmshio.model_to_mesh(
+        dolfinx.mesh.GhostMode.none, 2)
+    mesh_data = dolfinx.io.gmsh.model_to_mesh(
         gmsh.model, MPI.COMM_WORLD, rank=0, gdim=3, partitioner=partitioner)
     gmsh.finalize()
-    return mesh
+    return mesh_data.mesh
 
 
 if MPI.COMM_WORLD.rank == 0:
@@ -49,7 +50,7 @@ for ax_num, algorithm in enumerate((1, 4, 7)):
                                          plotter=subplotter)
         else:
             mesh.topology.create_connectivity(1, 0)
-            mesh = dolfinx.mesh.refine(mesh, redistribute=True)
+            mesh, _, _ = dolfinx.mesh.refine(mesh)
 
         count, _ = febug.meshquality.histogram_gather(
             febug.meshquality.pyvista_entity_quality(

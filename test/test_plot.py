@@ -22,7 +22,7 @@ all_meshes = meshes1D + meshes2D + meshes3D
 @pytest.mark.parametrize("mesh", all_meshes)
 @pytest.mark.parametrize("p", [1, 2])
 def test_plot_function_cg(p, mesh):
-    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("CG", p)))
+    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("Lagrange", p)))
     febug.plot_function(u)
 
 
@@ -35,7 +35,7 @@ def test_plot_function_dg(p, mesh):
 
 @pytest.mark.parametrize("mesh", all_meshes)
 @pytest.mark.parametrize("p", [1, 2])
-@pytest.mark.parametrize("element", ["CG", "DG"])
+@pytest.mark.parametrize("element", ["Lagrange", "DG"])
 def test_plot_ufl_expression(p, mesh, element):
     V = dolfinx.fem.functionspace(mesh, (element, p))
     febug.plot_ufl_expression(ufl.SpatialCoordinate(mesh)[0], V)
@@ -48,7 +48,7 @@ def test_plot_ufl_expression(p, mesh, element):
      for msh in all_meshes])
 @pytest.mark.parametrize("p", [1, 2])
 def test_plot_warp(p, mesh):
-    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("CG", p, (mesh.geometry.dim,))))
+    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("Lagrange", p, (mesh.geometry.dim,))))
     febug.plot_warp(u)
 
 
@@ -59,7 +59,7 @@ def test_plot_warp(p, mesh):
      for msh in all_meshes])
 @pytest.mark.parametrize("p", [1, 2])
 def test_plot_quiver(p, mesh):
-    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("CG", p, (mesh.geometry.dim,))))
+    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("Lagrange", p, (mesh.geometry.dim,))))
     febug.plot_quiver(u)
 
 
@@ -70,7 +70,7 @@ def test_plot_quiver(p, mesh):
      for msh in all_meshes])
 @pytest.mark.parametrize("p", [1, 2])
 def test_plot_streamlines_evenly_spaced_2D(p, mesh):
-    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("CG", p, (mesh.geometry.dim,))))
+    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("Lagrange", p, (mesh.geometry.dim,))))
     febug.plot_streamlines_evenly_spaced_2D(u, start_position=(0.5, 0.5, 0.0))
 
 
@@ -81,12 +81,12 @@ def test_plot_streamlines_evenly_spaced_2D(p, mesh):
      for msh in all_meshes])
 @pytest.mark.parametrize("p", [1, 2])
 def test_plot_streamlines_from_source(p, mesh):
-    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("CG", p, (mesh.geometry.dim,))))
+    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("Lagrange", p, (mesh.geometry.dim,))))
     pt_cloud_source = pyvista.PolyData(mesh.geometry.x)
-    febug.plot_streamlines_from_source(u, pt_cloud_source, max_time=1.0)
+    febug.plot_streamlines_from_source(u, pt_cloud_source, max_length=1.0)
 
     mesh_source = febug.plot._to_pyvista_grid(mesh, mesh.topology.dim)
-    febug.plot_streamlines_from_source(u, mesh_source, max_time=1.0)
+    febug.plot_streamlines_from_source(u, mesh_source, max_length=1.0)
 
 
 @pytest.mark.parametrize("mesh", all_meshes)
@@ -99,11 +99,11 @@ def test_plot_mesh(mesh):
 @pytest.mark.parametrize("mesh", all_meshes)
 @pytest.mark.parametrize("p", [1, 2])
 def test_plot_dofmap(p, mesh):
-    V = dolfinx.fem.functionspace(mesh, ("CG", p))
+    V = dolfinx.fem.functionspace(mesh, ("Lagrange", p))
     febug.plot_dofmap(V)
 
 
-_plot_elements = (("CG", 1), ("CG", 2), ("DG", 0), ("DG", 1))
+_plot_elements = (("Lagrange", 1), ("Lagrange", 2), ("DG", 0), ("DG", 1))
 
 @pytest.mark.parametrize("mesh", all_meshes)
 @pytest.mark.parametrize("e", _plot_elements)
@@ -149,6 +149,18 @@ def test_plot_mesh_quality(mesh):
         febug.plot_mesh_quality(
             mesh, d,
             entities=np.arange(mesh.topology.index_map(d).size_local))
+
+
+@pytest.mark.parametrize("mesh", meshes2D + meshes3D)
+@pytest.mark.parametrize("quality_measure", ["scaled_jacobian", "min_angle"])
+def test_entity_quality_values(mesh, quality_measure):
+    import febug.meshquality
+    for d in range(2, mesh.topology.dim+1):
+        qual = febug.meshquality.pyvista_entity_quality(
+            mesh, d, quality_measure=quality_measure)
+        assert qual.shape[0] > 0
+        # Quality measures unsupported by VTK yield a null value of -1
+        assert np.all(qual > 0.0)
 
 
 @pytest.mark.parametrize("mesh", all_meshes)

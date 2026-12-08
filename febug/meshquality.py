@@ -11,10 +11,11 @@ def pyvista_entity_quality(
         progress_bar=False):
     if mesh.topology.index_map(tdim) is None:
         mesh.topology.create_entities(tdim)
-    pvmesh = febug.plot._to_pyvista_grid(mesh, tdim, entities=entities)
-    qual = pvmesh.compute_cell_quality(quality_measure=quality_measure,
+    pvmesh = febug.plot._to_linear_pyvista_grid(
+        febug.plot._to_pyvista_grid(mesh, tdim, entities=entities))
+    qual = pvmesh.cell_quality(quality_measure=quality_measure,
                                        progress_bar=progress_bar)
-    return qual["CellQuality"]
+    return qual[quality_measure]
 
 
 def histogram_gather(data, bins, weights=None,

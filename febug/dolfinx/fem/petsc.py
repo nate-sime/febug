@@ -1,4 +1,3 @@
-import typing
 import ufl
 import dolfinx.fem.petsc
 from petsc4py import PETSc
@@ -20,17 +19,23 @@ class LinearProblem(dolfinx.fem.petsc.LinearProblem):
     _count = 0
     _limit = 10
 
-    def __init__(self, a: ufl.form.Form, L: ufl.form.Form,
-                 bcs: typing.List[dolfinx.fem.DirichletBC] = [],
-                 u: dolfinx.fem.Function = None, petsc_options={},
-                 form_compiler_options={}, jit_options={},
-                 petsc_options_prefix="febug_ksp_"):
-        super().__init__(a, L, bcs=bcs, u=u, petsc_options=petsc_options,
-                         form_compiler_options=form_compiler_options,
-                         jit_options=jit_options, petsc_options_prefix=petsc_options_prefix)
+    def __init__(self, a, L, *, petsc_options_prefix: str = "febug_ksp_",
+                 **kwargs):
+        super().__init__(a, L, petsc_options_prefix=petsc_options_prefix,
+                         **kwargs)
         LinearProblem._count += 1
         _object_count_check("LinearProblem", LinearProblem._count,
                             LinearProblem._limit)
+
+
+def _forms_flat(forms):
+    if isinstance(forms, (ufl.Form, dolfinx.fem.Form)):
+        return [forms]
+    flat = []
+    for form in forms:
+        if form is not None:
+            flat.extend(_forms_flat(form))
+    return flat
 
 
 class NonlinearProblem(dolfinx.fem.petsc.NonlinearProblem):
@@ -38,18 +43,32 @@ class NonlinearProblem(dolfinx.fem.petsc.NonlinearProblem):
     _count = 0
     _limit = 10
 
-    def __init__(self, F: ufl.form.Form, u: dolfinx.fem.Function,
-                 bcs: typing.List[dolfinx.fem.DirichletBC] = [],
-                 J: ufl.form.Form = None, form_compiler_options={},
-                 jit_options={}, petsc_options_prefix="febug_ksp_"):
-        super().__init__(F, u, bcs=bcs, J=J,
-                         form_compiler_options=form_compiler_options,
-                         jit_options=jit_options, petsc_options_prefix=petsc_options_prefix)
-        febug.dolfinx.nls.search_for_potential_singularity(self.F)
-        febug.dolfinx.nls.search_for_potential_singularity(self.a)
+    def __init__(self, F, u, *, petsc_options_prefix: str = "febug_snes_",
+                 **kwargs):
+        super().__init__(F, u, petsc_options_prefix=petsc_options_prefix,
+                         **kwargs)
+        for form in _forms_flat(self.F) + _forms_flat(self.J):
+            febug.dolfinx.nls.search_for_potential_singularity(form)
         NonlinearProblem._count += 1
-        _object_count_check("NonlinearLinearProblem", NonlinearProblem._count,
+        _object_count_check("NonlinearProblem", NonlinearProblem._count,
                             NonlinearProblem._limit)
+
+
+class NewtonSolverNonlinearProblem(
+        dolfinx.fem.petsc.NewtonSolverNonlinearProblem):
+
+    _count = 0
+    _limit = 10
+
+    def __init__(self, F: ufl.form.Form, u: dolfinx.fem.Function, **kwargs):
+        super().__init__(F, u, **kwargs)
+        febug.dolfinx.nls.search_for_potential_singularity(self.L)
+        febug.dolfinx.nls.search_for_potential_singularity(self.a)
+        NewtonSolverNonlinearProblem._count += 1
+        _object_count_check(
+            "NewtonSolverNonlinearProblem",
+            NewtonSolverNonlinearProblem._count,
+            NewtonSolverNonlinearProblem._limit)
 
 
 # -- Matrix instantiation ----------------------------------------------------
@@ -58,21 +77,7 @@ class _MatrixCount:
     _limit = 10
 
 
-def create_matrix(a: dolfinx.fem.Form, mat_type=None) -> PETSc.Mat:
+def create_matrix(a, kind=None) -> PETSc.Mat:
     _MatrixCount._count += 1
     _object_count_check("Matrix", _MatrixCount._count, _MatrixCount._limit)
-    return dolfinx.fem.petsc.create_matrix(a, mat_type)
-
-
-def create_matrix_block(
-        a: typing.List[typing.List[dolfinx.fem.Form]]) -> PETSc.Mat:
-    _MatrixCount._count += 1
-    _object_count_check("Matrix", _MatrixCount._count, _MatrixCount._limit)
-    return dolfinx.fem.petsc.create_matrix_block(a)
-
-
-def create_matrix_nest(
-        a: typing.List[typing.List[dolfinx.fem.Form]]) -> PETSc.Mat:
-    _MatrixCount._count += 1
-    _object_count_check("Matrix", _MatrixCount._count, _MatrixCount._limit)
-    return dolfinx.fem.petsc.create_matrix_nest(a)
+    return dolfinx.fem.petsc.create_matrix(a, kind)

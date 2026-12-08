@@ -55,6 +55,37 @@ def _(u: dolfinx.fem.Function):
     return grid
 
 
+# VTK arbitrary order Lagrange cell type -> (linear cell type, num vertices)
+_vtk_lagrange_to_linear = {
+    pyvista.CellType.LAGRANGE_CURVE: (pyvista.CellType.LINE, 2),
+    pyvista.CellType.LAGRANGE_TRIANGLE: (pyvista.CellType.TRIANGLE, 3),
+    pyvista.CellType.LAGRANGE_QUADRILATERAL: (pyvista.CellType.QUAD, 4),
+    pyvista.CellType.LAGRANGE_TETRAHEDRON: (pyvista.CellType.TETRA, 4),
+    pyvista.CellType.LAGRANGE_HEXAHEDRON: (pyvista.CellType.HEXAHEDRON, 8),
+    pyvista.CellType.LAGRANGE_WEDGE: (pyvista.CellType.WEDGE, 6),
+    pyvista.CellType.LAGRANGE_PYRAMID: (pyvista.CellType.PYRAMID, 5)}
+
+
+def _to_linear_pyvista_grid(grid: pyvista.UnstructuredGrid):
+    """
+    dolfinx provides VTK arbitrary order Lagrange cells. These are not
+    supported by some VTK filters, e.g., cell quality measures. Here we
+    generate the corresponding grid of linear cells defined by the vertices of
+    each cell.
+    """
+    if grid.n_cells == 0:
+        return grid
+    celltypes = np.unique(grid.celltypes)
+    if len(celltypes) != 1 or celltypes[0] not in _vtk_lagrange_to_linear:
+        return grid
+    linear_type, num_vertices = _vtk_lagrange_to_linear[celltypes[0]]
+    cells = grid.cells.reshape(grid.n_cells, -1)[:, :num_vertices + 1].copy()
+    cells[:, 0] = num_vertices
+    return pyvista.UnstructuredGrid(
+        cells.ravel(), np.full(grid.n_cells, linear_type, dtype=np.uint8),
+        grid.points)
+
+
 def plot_mesh(mesh: dolfinx.mesh.Mesh, tdim: int=None,
               show_owners: bool=False, plotter: pyvista.Plotter=None):
     if plotter is None:
@@ -75,6 +106,9 @@ def plot_mesh(mesh: dolfinx.mesh.Mesh, tdim: int=None,
             continue
         if tdim > 0:
             grid = _to_pyvista_grid(mesh, tdim, entities=grp)
+            if mesh.geometry.cmaps[0].degree == 1:
+                # Avoid rendering the tessellation of VTK Lagrange cells
+                grid = _to_linear_pyvista_grid(grid)
             plotter.add_mesh(grid, style="wireframe", line_width=2, color=color)
         else:
             e2g = dolfinx.mesh.entities_to_geometry(mesh, 0, grp)
@@ -276,11 +310,15 @@ def plot_streamlines_evenly_spaced_2D(
         plotter = pyvista.Plotter()
     mesh = u.function_space.mesh
 
+    if mesh.topology.dim != 2:
+        raise ValueError("Evenly spaced streamlines require a 2D mesh")
+
     grid = _to_pyvista_grid(u)
 
     streamlines = grid.streamlines_evenly_spaced_2D(
         vectors=u.name, start_position=start_position, **pv_args)
-    plotter.add_mesh(streamlines)
+    if streamlines.n_points > 0:
+        plotter.add_mesh(streamlines)
 
     if mesh.geometry.dim == 2:
         plotter.enable_parallel_projection()
@@ -305,7 +343,8 @@ def plot_streamlines_from_source(
 
     streamlines = grid.streamlines_from_source(
         source, vectors=u.name, **pv_args)
-    plotter.add_mesh(streamlines)
+    if streamlines.n_points > 0:
+        plotter.add_mesh(streamlines)
 
     if mesh.geometry.dim == 2:
         plotter.enable_parallel_projection()
@@ -529,14 +568,15 @@ def plot_mesh_quality(mesh: dolfinx.mesh.Mesh, tdim: int,
         plotter = pyvista.Plotter()
     if mesh.topology.index_map(tdim) is None:
         mesh.topology.create_entities(tdim)
-    mesh_grid = _to_pyvista_grid(mesh, tdim, entities)
+    mesh_grid = _to_linear_pyvista_grid(
+        _to_pyvista_grid(mesh, tdim, entities))
     if mesh_grid.n_points < 1:
         return plotter
 
-    qual = mesh_grid.compute_cell_quality(
+    qual = mesh_grid.cell_quality(
         quality_measure=quality_measure, progress_bar=progress_bar)
 
-    qual.set_active_scalars("CellQuality")
+    qual.set_active_scalars(quality_measure)
     plotter.add_mesh(qual, show_scalar_bar=True)
 
     return plotter
