@@ -25,10 +25,9 @@ def generate_initial_mesh(algorithm):
         model.addPhysicalGroup(3, [sphere])
         model.mesh.generate(3)
 
-    partitioner = dolfinx.mesh.create_cell_partitioner(
-        dolfinx.mesh.GhostMode.none, 2)
     mesh_data = dolfinx.io.gmsh.model_to_mesh(
-        gmsh.model, MPI.COMM_WORLD, rank=0, gdim=3, partitioner=partitioner)
+        gmsh.model, MPI.COMM_WORLD, rank=0, gdim=3,
+        ghost_mode=dolfinx.mesh.GhostMode.none)
     gmsh.finalize()
     return mesh_data.mesh
 

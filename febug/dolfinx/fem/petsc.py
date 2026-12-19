@@ -54,23 +54,6 @@ class NonlinearProblem(dolfinx.fem.petsc.NonlinearProblem):
                             NonlinearProblem._limit)
 
 
-class NewtonSolverNonlinearProblem(
-        dolfinx.fem.petsc.NewtonSolverNonlinearProblem):
-
-    _count = 0
-    _limit = 10
-
-    def __init__(self, F: ufl.form.Form, u: dolfinx.fem.Function, **kwargs):
-        super().__init__(F, u, **kwargs)
-        febug.dolfinx.nls.search_for_potential_singularity(self.L)
-        febug.dolfinx.nls.search_for_potential_singularity(self.a)
-        NewtonSolverNonlinearProblem._count += 1
-        _object_count_check(
-            "NewtonSolverNonlinearProblem",
-            NewtonSolverNonlinearProblem._count,
-            NewtonSolverNonlinearProblem._limit)
-
-
 # -- Matrix instantiation ----------------------------------------------------
 class _MatrixCount:
     _count = 0

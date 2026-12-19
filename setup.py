@@ -6,9 +6,9 @@ if sys.version_info < (3, 10):
     print("Python 3.10 or higher required, please upgrade.")
     sys.exit(1)
 
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 
-REQUIREMENTS = ["pyvista", "fenics-dolfinx>=0.11.0"]
+REQUIREMENTS = ["pyvista", "fenics-dolfinx>=0.12.0"]
 
 setup(
     name='febug',

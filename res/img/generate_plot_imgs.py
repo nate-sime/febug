@@ -78,7 +78,7 @@ for mesh_, es in configs.items():
         plotter = newplt()
         try:
             febug.plot_function(u, plotter=plotter)
-        except RuntimeError:
+        except ValueError:
             pass
         febug.plot_mesh(mesh_, plotter=plotter)
         febug.plot_function_dofs(u, plotter=plotter).screenshot(

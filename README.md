@@ -6,8 +6,8 @@ de**bug**ing. The paradigm here is to check code written for use with
 erroneous or undesireable results as a consequence of numerical scheme 
 errors rather than syntax errors.
 
-`febug` is developed and tested against `dolfinx` v0.11.0 using the docker
-image `dolfinx/dolfinx:v0.11.0`.
+`febug` is developed and tested against `dolfinx` v0.12.0 using the docker
+image `dolfinx/dolfinx:v0.12.0`.
 
 ![unit tests badge](https://github.com/nate-sime/febug/actions/workflows/run_tests.yml/badge.svg
 )
