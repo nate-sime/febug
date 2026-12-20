@@ -1,10 +1,4 @@
-import sys
-
 from setuptools import setup
-
-if sys.version_info < (3, 10):
-    print("Python 3.10 or higher required, please upgrade.")
-    sys.exit(1)
 
 VERSION = "0.12.0"
 
@@ -17,6 +11,7 @@ setup(
               'febug.dolfinx',
               'febug.dolfinx.fem',
               'febug.dolfinx.nls'],
+    python_requires=">=3.10",
     install_requires=REQUIREMENTS,
     url='',
     license='MIT',

@@ -1,14 +1,16 @@
+from mpi4py import MPI
+
 import numpy as np
 import pytest
 import pyvista
-import ufl
-from mpi4py import MPI
+
 import dolfinx
-import dolfinx.mesh
 import dolfinx.fem
+import dolfinx.mesh
+import ufl
+
 import febug
 import febug.dolfinx
-
 
 skip_parallel = pytest.mark.skipif(
     MPI.COMM_WORLD.size > 1, reason="Test disabled in parallel")
@@ -17,6 +19,12 @@ meshes1D = [dolfinx.mesh.create_unit_interval(MPI.COMM_WORLD, 3)]
 meshes2D = [dolfinx.mesh.create_unit_square(MPI.COMM_WORLD, 3, 3)]
 meshes3D = [dolfinx.mesh.create_unit_cube(MPI.COMM_WORLD, 3, 3, 3)]
 all_meshes = meshes1D + meshes2D + meshes3D
+
+
+def _vector_function(mesh, p):
+    V = dolfinx.fem.functionspace(
+        mesh, ("Lagrange", p, (mesh.geometry.dim,)))
+    return dolfinx.fem.Function(V)
 
 
 @pytest.mark.parametrize("mesh", all_meshes)
@@ -48,7 +56,7 @@ def test_plot_ufl_expression(p, mesh, element):
      for msh in all_meshes])
 @pytest.mark.parametrize("p", [1, 2])
 def test_plot_warp(p, mesh):
-    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("Lagrange", p, (mesh.geometry.dim,))))
+    u = _vector_function(mesh, p)
     febug.plot_warp(u)
 
 
@@ -59,7 +67,7 @@ def test_plot_warp(p, mesh):
      for msh in all_meshes])
 @pytest.mark.parametrize("p", [1, 2])
 def test_plot_quiver(p, mesh):
-    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("Lagrange", p, (mesh.geometry.dim,))))
+    u = _vector_function(mesh, p)
     febug.plot_quiver(u)
 
 
@@ -70,7 +78,7 @@ def test_plot_quiver(p, mesh):
      for msh in all_meshes])
 @pytest.mark.parametrize("p", [1, 2])
 def test_plot_streamlines_evenly_spaced_2D(p, mesh):
-    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("Lagrange", p, (mesh.geometry.dim,))))
+    u = _vector_function(mesh, p)
     febug.plot_streamlines_evenly_spaced_2D(u, start_position=(0.5, 0.5, 0.0))
 
 
@@ -81,7 +89,7 @@ def test_plot_streamlines_evenly_spaced_2D(p, mesh):
      for msh in all_meshes])
 @pytest.mark.parametrize("p", [1, 2])
 def test_plot_streamlines_from_source(p, mesh):
-    u = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("Lagrange", p, (mesh.geometry.dim,))))
+    u = _vector_function(mesh, p)
     pt_cloud_source = pyvista.PolyData(mesh.geometry.x)
     febug.plot_streamlines_from_source(u, pt_cloud_source, max_length=1.0)
 

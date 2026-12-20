@@ -1,17 +1,25 @@
 import sys
+
 from .plot import (
     create_plottable_ufl_expression,
-    plot_mesh, plot_function, plot_ufl_expression,
-    plot_meshtags, plot_meshtags_values,
     plot_dofmap,
-    plot_warp, plot_quiver,
+    plot_entity_indices,
+    plot_entity_indices_global,
+    plot_entity_indices_original,
+    plot_function,
+    plot_function_dofs,
+    plot_geometry_indices,
+    plot_mesh,
+    plot_mesh_quality,
+    plot_meshtags,
+    plot_meshtags_values,
+    plot_point_cloud,
+    plot_quiver,
     plot_streamlines_evenly_spaced_2D,
     plot_streamlines_from_source,
-    plot_entity_indices, plot_entity_indices_global,
-    plot_entity_indices_original,
-    plot_geometry_indices,
-    plot_mesh_quality, plot_function_dofs,
-    plot_point_cloud)
+    plot_ufl_expression,
+    plot_warp,
+)
 
 
 def overload_dolfinx():

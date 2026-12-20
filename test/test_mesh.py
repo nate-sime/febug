@@ -1,12 +1,15 @@
 import pytest
 
 import febug
+
 febug.overload_dolfinx()
 febug.error_on_issue = True
 
-import dolfinx
 from mpi4py import MPI
+
 import numpy as np
+
+import dolfinx
 
 
 def test_unordered_meshtags():

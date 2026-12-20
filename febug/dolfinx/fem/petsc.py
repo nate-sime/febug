@@ -1,10 +1,10 @@
-import ufl
-import dolfinx.fem.petsc
 from petsc4py import PETSc
 
-import febug
-
+import dolfinx.fem.petsc
+import ufl
 from dolfinx.fem.petsc import *
+
+import febug
 
 
 def _object_count_check(obj_str, count, limit):

@@ -1,9 +1,11 @@
-import numpy as np
 from mpi4py import MPI
-import dolfinx
-import pyvista
-import febug
 
+import numpy as np
+import pyvista
+
+import dolfinx
+
+import febug
 
 mesh = dolfinx.mesh.create_rectangle(
     MPI.COMM_WORLD, ((0.0, 0.0), (1.0, 1.0)), (3, 3),
@@ -17,7 +19,7 @@ W = dolfinx.fem.functionspace(mesh, ("Lagrange", 1, (2,)))
 w = dolfinx.fem.Function(W)
 w.interpolate(lambda x: np.stack((-x[1], x[0])))
 
-default_args = dict(transparent_background=True, window_size=(400, 400))
+default_args = {"transparent_background": True, "window_size": (400, 400)}
 
 
 def newplt():
@@ -72,7 +74,7 @@ for mesh_, es in configs.items():
 
         u = dolfinx.fem.Function(V)
         if u.ufl_shape:
-            u.interpolate(lambda x: np.stack([x[j] for j in range(u.ufl_shape[0])]))
+            u.interpolate(lambda x, n=u.ufl_shape[0]: x[:n])
         else:
             u.interpolate(lambda x: x[0]*x[1])
         plotter = newplt()

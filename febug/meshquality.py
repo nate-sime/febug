@@ -1,7 +1,11 @@
 import math
-import dolfinx.mesh
-import numpy as np
+
 from mpi4py import MPI
+
+import numpy as np
+
+import dolfinx.mesh
+
 import febug.plot
 
 
@@ -46,7 +50,6 @@ def hist_unicode(data, bins, weights=None,
         print(title)
 
     barv = "▏▎▍▌▋▊▉█"
-    barh = "█▇▆▅▄▃▂▁"
 
     xaxis_tick_buffer = 8
 

@@ -1,20 +1,21 @@
-import numpy as np
-
-import ufl
-import dolfinx
-import dolfinx.fem.petsc
-from ufl import dx, grad, inner
-
 from mpi4py import MPI
 from petsc4py import PETSc
 
+import numpy as np
+
+import dolfinx
+import dolfinx.fem.petsc
+import ufl
+from ufl import dx, grad, inner
+
+import febug.meshquality
+import febug.monitors
 
 mesh = dolfinx.mesh.create_box(
     MPI.COMM_WORLD, [np.array([0.0, 0.0, 0.0]), np.array([1.0, 1.0, 1.0])],
     [16, 16, 16], cell_type=dolfinx.mesh.CellType.tetrahedron,
     ghost_mode=dolfinx.mesh.GhostMode.shared_facet)
 
-import febug.meshquality
 febug.meshquality.hist_unicode(
     febug.meshquality.pyvista_entity_quality(
         mesh, mesh.topology.dim, quality_measure="min_angle"),
@@ -54,7 +55,6 @@ solver.setFromOptions()
 solver.setOperators(A)
 uh = dolfinx.fem.Function(V)
 
-import febug.monitors
 solver.setMonitor(febug.monitors.monitor_mpl())
 solver.setMonitor(febug.monitors.monitor_unicode_graph())
 # solver.setMonitor(febug.monitors.monitor_text_petsc())
