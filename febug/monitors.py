@@ -1,6 +1,7 @@
-from mpi4py import MPI
-import shutil
 import math
+import shutil
+
+from mpi4py import MPI
 
 
 def monitor_text_petsc(comm=MPI.COMM_WORLD):
@@ -41,7 +42,8 @@ class MonitorMPL:
                 self.rnorms.append([])
             self.its[self.count].append(it)
             self.rnorms[self.count].append(rnorm)
-            for count, (its, rnorms) in enumerate(zip(self.its, self.rnorms)):
+            for count, (its, rnorms) in enumerate(
+                    zip(self.its, self.rnorms, strict=True)):
                 self.ax.semilogy(its, rnorms, "-o",
                                  color=self.colors[count % len(self.colors)])
             self.fig.canvas.draw()
@@ -59,7 +61,7 @@ def monitor_mpl(comm=MPI.COMM_WORLD):
     return MonitorMPL(comm).monitor
 
 
-def monitor_unicode_graph(comm=MPI.COMM_WORLD, char_width: int = None):
+def monitor_unicode_graph(comm=MPI.COMM_WORLD, char_width: int | None = None):
     """
     Monitor a PETSc KSP by drawing a crude graph in the terminal stdout. We
     deliberately do not use carriage returns in this function so not to pollute
@@ -76,7 +78,7 @@ def monitor_unicode_graph(comm=MPI.COMM_WORLD, char_width: int = None):
         char_width = shutil.get_terminal_size().columns
 
     if char_width < 1:
-        raise ValueError(f"Character width must be greater than 0")
+        raise ValueError("Character width must be greater than 0")
 
     start_idx = 4  # Buffer carriage idx from y axis labels
 

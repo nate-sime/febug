@@ -1,9 +1,11 @@
+from mpi4py import MPI
+
 import pytest
 
-import febug.dolfinx.nls
 import dolfinx
 import ufl
-from mpi4py import MPI
+
+import febug.dolfinx.nls
 
 
 @pytest.mark.parametrize("u_lmbda_has_zero",

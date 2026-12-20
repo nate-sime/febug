@@ -1,8 +1,11 @@
-import numpy as np
 from mpi4py import MPI
+
+import numpy as np
+import pyvista
+
 import dolfinx
 import ufl
-import pyvista
+
 import febug
 
 # Create mesh and define function space
@@ -39,7 +42,8 @@ subplotter.add_title("magnitude")
 V = dolfinx.fem.functionspace(mesh, ("Lagrange", 1, (2,)))
 u = dolfinx.fem.Function(V, dtype=np.float64)
 u.interpolate(lambda x: np.stack((-x[1], x[0])))
-u_scalar = dolfinx.fem.Function(dolfinx.fem.functionspace(mesh, ("Lagrange", 1)))
+u_scalar = dolfinx.fem.Function(
+    dolfinx.fem.functionspace(mesh, ("Lagrange", 1)))
 u_scalar.interpolate(dolfinx.fem.Expression(ufl.inner(u, u),
                      u_scalar.function_space.element.interpolation_points))
 febug.plot_function(u_scalar, plotter=subplotter)

@@ -1,10 +1,12 @@
+from mpi4py import MPI
+
 import numpy as np
 import pytest
 
-import febug.dolfinx.fem
 import dolfinx
 import ufl
-from mpi4py import MPI
+
+import febug.dolfinx.fem
 
 
 def test_petsc_object_count_limit():
@@ -20,13 +22,13 @@ def test_petsc_object_count_limit():
     febug.error_on_issue = True
 
     with pytest.raises(febug.FebugError):
-        for j in range(febug.dolfinx.fem.petsc._MatrixCount._limit):
+        for _j in range(febug.dolfinx.fem.petsc._MatrixCount._limit):
             febug.dolfinx.fem.petsc.create_matrix(dolfinx.fem.form(J))
 
     with pytest.raises(febug.FebugError):
-        for j in range(febug.dolfinx.fem.petsc.LinearProblem._limit):
+        for _j in range(febug.dolfinx.fem.petsc.LinearProblem._limit):
             febug.dolfinx.fem.petsc.LinearProblem(J, F)
 
     with pytest.raises(febug.FebugError):
-        for j in range(febug.dolfinx.fem.petsc.NonlinearProblem._limit):
+        for _j in range(febug.dolfinx.fem.petsc.NonlinearProblem._limit):
             febug.dolfinx.fem.petsc.NonlinearProblem(F, u, J=J)

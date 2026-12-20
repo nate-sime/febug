@@ -1,10 +1,13 @@
+from mpi4py import MPI
+
+import matplotlib.pyplot as plt
 import numpy as np
+import pyvista
+
 import dolfinx
 import dolfinx.io.gmsh
-from mpi4py import MPI
+
 import febug.meshquality
-import matplotlib.pyplot as plt
-import pyvista
 
 
 def generate_initial_mesh(algorithm):

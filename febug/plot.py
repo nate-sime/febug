@@ -9,8 +9,8 @@ import dolfinx
 import dolfinx.plot
 import ufl.core.expr
 
-entity_label_args = dict(point_size=15, font_size=12, bold=False,
-                         shape_color="white", text_color="black")
+entity_label_args = {"point_size": 15, "font_size": 12, "bold": False,
+                     "shape_color": "white", "text_color": "black"}
 
 @functools.singledispatch
 def _to_pyvista_grid(mesh: dolfinx.mesh.Mesh, tdim: int,
@@ -86,7 +86,7 @@ def _to_linear_pyvista_grid(grid: pyvista.UnstructuredGrid):
         grid.points)
 
 
-def plot_mesh(mesh: dolfinx.mesh.Mesh, tdim: int=None,
+def plot_mesh(mesh: dolfinx.mesh.Mesh, tdim: int | None=None,
               show_owners: bool=False, plotter: pyvista.Plotter=None):
     if plotter is None:
         plotter = pyvista.Plotter()
@@ -109,7 +109,8 @@ def plot_mesh(mesh: dolfinx.mesh.Mesh, tdim: int=None,
             if mesh.geometry.cmaps[0].degree == 1:
                 # Avoid rendering the tessellation of VTK Lagrange cells
                 grid = _to_linear_pyvista_grid(grid)
-            plotter.add_mesh(grid, style="wireframe", line_width=2, color=color)
+            plotter.add_mesh(grid, style="wireframe", line_width=2,
+                             color=color)
         else:
             e2g = dolfinx.mesh.entities_to_geometry(mesh, 0, grp)
             assert e2g.shape[1] == 1
@@ -183,7 +184,7 @@ def plot_meshtags(meshtags: dolfinx.mesh.MeshTags,
 
     if np.issubdtype(meshtags.values.dtype, np.integer):
         unique_vals = np.unique(meshtags.values)
-        annotations = dict(zip(unique_vals, map(str, unique_vals)))
+        annotations = {val: str(val) for val in unique_vals}
     else:
         annotations = None
 
@@ -373,7 +374,8 @@ def plot_dofmap(V: dolfinx.fem.FunctionSpace, plotter: pyvista.Plotter=None):
             point_color="black")
 
     if num_ghosts > 0:
-        x_ghost_polydata = pyvista.PolyData(x[size_local:size_local+num_ghosts])
+        x_ghost_polydata = pyvista.PolyData(
+            x[size_local:size_local+num_ghosts])
         x_ghost_polydata["labels"] = [
             f"{i}" for i in np.arange(size_local, size_local+num_ghosts)]
         plotter.add_point_labels(
@@ -404,7 +406,8 @@ def plot_function_dofs(u: dolfinx.fem.function.Function,
     num_ghosts = V.dofmap.index_map.num_ghosts
     bs = V.dofmap.bs
     u_arr = u.x.array.reshape((-1, bs))
-    str_formatter = lambda x: "\n".join((f"{u_:{fmt}}" for u_ in x))
+    def str_formatter(x):
+        return "\n".join(f"{u_:{fmt}}" for u_ in x)
 
     if size_local > 0:
         x_local_polydata = pyvista.PolyData(x[:size_local])
@@ -415,7 +418,8 @@ def plot_function_dofs(u: dolfinx.fem.function.Function,
             point_color="black")
 
     if num_ghosts > 0:
-        x_ghost_polydata = pyvista.PolyData(x[size_local:size_local+num_ghosts])
+        x_ghost_polydata = pyvista.PolyData(
+            x[size_local:size_local+num_ghosts])
         x_ghost_polydata["labels"] = list(
             map(str_formatter, u_arr[size_local:size_local+num_ghosts]))
         plotter.add_point_labels(
@@ -495,7 +499,7 @@ def plot_entity_indices_global(mesh: dolfinx.mesh.Mesh, tdim: int,
 
 def plot_entity_indices_original(mesh: dolfinx.mesh.Mesh, tdim: int,
                                  plotter: pyvista.Plotter=None):
-    if not tdim in (0, mesh.topology.dim):
+    if tdim not in (0, mesh.topology.dim):
         msg = ("Original indices only defined for topological dimensions 0 "
                f"and {mesh.topology.dim}")
         raise AttributeError(msg)
